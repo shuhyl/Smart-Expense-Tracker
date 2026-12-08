@@ -91,7 +91,7 @@ html, body {
   font-family: 'Noto Sans Bengali', 'Hind Siliguri', 'Kalpurush', system-ui, -apple-system, sans-serif;
   font-size: 15px;
   line-height: 1.45;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -113,34 +113,20 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   outline-offset: 2px;
 }
 
-/* Status bar top bleed */
-.safe-top-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--safe-top);
-  background: var(--pri-dark);
-  z-index: 40;
-}
-
 #app {
   width: 100%;
   max-width: 960px;
   margin: 0 auto;
-  padding-top: var(--safe-top);
   padding-bottom: calc(88px + var(--safe-bottom));
-  overflow-x: hidden;
 }
 
 /* Header */
 .app-header {
-  position: sticky;
-  top: var(--safe-top);
-  z-index: 25;
+  position: relative;
+  z-index: 5;
   background: linear-gradient(135deg, var(--pri-dark), var(--pri));
   color: #fff;
-  padding: 12px 16px;
+  padding: calc(12px + var(--safe-top)) 16px 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -241,8 +227,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   align-items: center;
   justify-content: center;
   gap: 10px;
-  margin-bottom: 12px;
+  margin: 2px 0 14px;
   max-width: 100%;
+  position: relative;
+  z-index: 1;
 }
 
 .month-nav button {

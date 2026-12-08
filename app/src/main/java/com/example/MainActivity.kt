@@ -23,15 +23,21 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import com.example.ui.theme.MyApplicationTheme
 import org.json.JSONObject
 import java.io.ByteArrayInputStream
@@ -46,8 +52,6 @@ class MainActivity : ComponentActivity() {
     private var webView: WebView? = null
     private var pendingExportContent: String? = null
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
-    private var pendingSafeTopDp: Int = 0
-    private var pendingSafeBottomDp: Int = 0
 
     companion object {
         private const val ASSET_HOST = "appassets.androidplatform.net"
@@ -104,7 +108,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.parseColor("#0F766E"))
+        )
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -170,7 +176,10 @@ class MainActivity : ComponentActivity() {
 
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
-                    pushSafeAreaToWeb(view)
+                    view?.evaluateJavascript(
+                        "window.khataSetSafeArea && window.khataSetSafeArea(0, 0)",
+                        null
+                    )
                 }
             }
 
@@ -187,27 +196,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
-                val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-                val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
-                val density = view.resources.displayMetrics.density
-                pendingSafeTopDp = (bars.top / density).toInt()
-                pendingSafeBottomDp = (maxOf(bars.bottom, ime.bottom) / density).toInt()
-                pushSafeAreaToWeb(this)
-                insets
-            }
-
             loadUrl(ENTRY_URL)
         }
         webView = wv
         return wv
-    }
-
-    private fun pushSafeAreaToWeb(view: WebView?) {
-        view?.evaluateJavascript(
-            "window.khataSetSafeArea && window.khataSetSafeArea($pendingSafeTopDp, $pendingSafeBottomDp)",
-            null
-        )
     }
 
     private fun serveLocalAsset(assetPath: String): WebResourceResponse? {
@@ -348,8 +340,17 @@ fun SmartKhataWebViewScreen(
     modifier: Modifier = Modifier,
     onCreateWebView: (Context) -> WebView
 ) {
-    AndroidView(
-        modifier = modifier,
-        factory = { ctx -> onCreateWebView(ctx) }
-    )
+    Box(
+        modifier = modifier
+            .background(Color(0xFF0F766E))
+            .statusBarsPadding()
+            .background(MaterialTheme.colorScheme.background)
+            .navigationBarsPadding()
+            .imePadding()
+    ) {
+        AndroidView(
+            modifier = Modifier.fillMaxSize(),
+            factory = { ctx -> onCreateWebView(ctx) }
+        )
+    }
 }
