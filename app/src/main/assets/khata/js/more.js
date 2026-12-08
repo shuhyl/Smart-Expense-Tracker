@@ -379,14 +379,14 @@
       const bal = balances[a.id] || 0;
       return `<div class="card">
         <div class="card-head">
-          <div style="display:flex;align-items:center;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 160px">
             <div class="tx-icon" style="background:${a.color}22">${a.icon}</div>
-            <div>
-              <b>${esc(I18n.catName(a, lang))}</b>
-              <small class="muted-text" style="display:block">${esc(a.type.toUpperCase())}${a.description ? ' • ' + esc(a.description) : ''}</small>
+            <div style="min-width:0">
+              <b style="display:block;overflow-wrap:anywhere">${esc(I18n.catName(a, lang))}</b>
+              <small class="muted-text" style="display:block;overflow-wrap:anywhere">${esc(a.type.toUpperCase())}${a.description ? ' • ' + esc(a.description) : ''}</small>
             </div>
           </div>
-          <div style="text-align:right">
+          <div style="text-align:right;max-width:100%">
             <b style="font-size:17px" class="${bal < 0 ? 'text-exp' : 'text-inc'}">${esc(I18n.formatMoney(bal, app.state.settings))}</b>
             <small class="muted-text" style="display:block">${lang === 'en' ? 'Open:' : 'শুরু:'} ${esc(I18n.formatMoney(a.openingBalance || 0, app.state.settings))}</small>
           </div>
@@ -479,14 +479,14 @@
           const used = txCounts[c.id] || 0;
           const tot = txTotals[c.id] || 0;
           return `<div class="setting-row">
-            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 160px">
               <div class="tx-icon" style="background:${c.color}22;width:38px;height:38px">${c.icon}</div>
-              <div>
-                <b>${esc(I18n.catName(c, lang))}</b>
+              <div style="min-width:0">
+                <b style="display:block;overflow-wrap:anywhere">${esc(I18n.catName(c, lang))}</b>
                 <small class="muted-text" style="display:block">${esc(I18n.formatMoney(tot, app.state.settings))} • ${I18n.formatDigits(used, app.state.settings.numberFormat)} ${lang === 'en' ? 'tx' : 'টি'}</small>
               </div>
             </div>
-            <div style="display:flex;gap:6px">
+            <div style="display:flex;gap:6px;flex:none">
               <button class="link-btn" data-cat-edit="${esc(c.id)}">${esc(I18n.t('edit', lang))}</button>
               ${used === 0 ? `<button class="link-btn text-exp" data-cat-del="${esc(c.id)}">✕</button>` : ''}
             </div>
@@ -657,7 +657,7 @@
         <option value="monthly" selected>${lang === 'en' ? 'Monthly' : 'মাসিক'}</option>
         <option value="yearly">${lang === 'en' ? 'Yearly' : 'বার্ষিক'}</option>
       </select>
-      <div class="filter-grid" style="grid-template-columns:1fr 1fr">
+      <div class="filter-grid two-col">
         <div><label class="fld-lbl">${lang === 'en' ? 'Start Date' : 'শুরুর তারিখ'}</label><input id="rcStart" type="date" value="${today}"></div>
         <div><label class="fld-lbl">${lang === 'en' ? 'End Date (Opt)' : 'শেষ তারিখ (ঐচ্ছিক)'}</label><input id="rcEnd" type="date"></div>
       </div>

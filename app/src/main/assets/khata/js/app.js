@@ -523,7 +523,7 @@
         <label class="fld-lbl">${I18n.t('toAccount', lang)} *</label>
         <select id="txToAccSel">${accOpts}</select>
       </div>
-      <div class="filter-grid" style="grid-template-columns:1fr 1fr">
+      <div class="filter-grid two-col">
         <div><label class="fld-lbl">${I18n.t('date', lang)} *</label><input id="txDateIn" type="date" value="${existing ? existing.date : today}"></div>
         <div><label class="fld-lbl">${I18n.t('time', lang)}</label><input id="txTimeIn" type="time" value="${existing ? (existing.time || nowTime) : nowTime}"></div>
       </div>
@@ -538,7 +538,7 @@
       </select>
       <label class="fld-lbl">${I18n.t('note', lang)}</label>
       <input id="txNoteIn" type="text" value="${esc(existing ? existing.note || '' : '')}">
-      <div class="filter-grid" style="grid-template-columns:1fr 1fr">
+      <div class="filter-grid two-col">
         <div><label class="fld-lbl">${I18n.t('tags', lang)}</label><input id="txTagsIn" type="text" value="${esc(existing ? (existing.tags || []).join(', ') : '')}" placeholder="food, work"></div>
         <div><label class="fld-lbl">${I18n.t('attachmentRef', lang)}</label><input id="txAttIn" type="text" value="${esc(existing ? existing.attachmentRef || '' : '')}" placeholder="Receipt #104"></div>
       </div>
@@ -705,7 +705,7 @@
       <input id="dbPhone" type="tel" placeholder="017...">
       <label class="fld-lbl">${I18n.t('amount', lang)} *</label>
       <input id="dbAmt" type="number" inputmode="decimal" placeholder="2000">
-      <div class="filter-grid" style="grid-template-columns:1fr 1fr">
+      <div class="filter-grid two-col">
         <div><label class="fld-lbl">${I18n.t('date', lang)}</label><input id="dbDate" type="date" value="${today}"></div>
         <div><label class="fld-lbl">${lang === 'en' ? 'Due Date' : 'পরিশোধের তারিখ'}</label><input id="dbDue" type="date"></div>
       </div>
