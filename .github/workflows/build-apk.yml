@@ -28,15 +28,30 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Set up Gradle & Android SDK cache
+      - name: Set up Gradle 9.3.1 & Cache
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
 
-      - name: Prepare debug keystore and gradlew permissions
+      - name: Accept Android SDK licenses
         run: |
-          chmod +x ./gradlew
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          SDK_MGR="$(command -v sdkmanager || find "$SDK_ROOT" -name sdkmanager -type f 2>/dev/null | head -n 1 || true)"
+          if [ -n "$SDK_MGR" ]; then
+            yes | "$SDK_MGR" --licenses >/dev/null 2>&1 || true
+          fi
+
+      - name: Prepare env file and debug keystore
+        run: |
+          if [ ! -f .env.example ]; then
+            touch .env.example
+          fi
+
           if [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
-          elif [ ! -f debug.keystore ]; then
+            tr -d '\r\n' < debug.keystore.base64 | base64 -d > debug.keystore || rm -f debug.keystore
+          fi
+          if [ ! -s debug.keystore ] || ! keytool -list -keystore debug.keystore -storepass android >/dev/null 2>&1; then
+            rm -f debug.keystore
             keytool -genkey -v -keystore debug.keystore \
               -storepass android -alias androiddebugkey -keypass android \
               -keyalg RSA -keysize 2048 -validity 10000 \
@@ -44,13 +59,14 @@ jobs:
           fi
 
       - name: Run JavaScript financial engine tests
+        if: ${{ hashFiles('tests/khata_engine_test.js') != '' }}
         run: node tests/khata_engine_test.js
 
       - name: Run Android JVM unit tests
-        run: ./gradlew :app:testDebugUnitTest --tests "com.example.ExampleUnitTest"
+        run: gradle :app:testDebugUnitTest --tests "com.example.ExampleUnitTest" --no-daemon
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug
+        run: gradle :app:assembleDebug --no-daemon
 
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
@@ -67,8 +83,8 @@ jobs:
           STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: |
-          echo "$RELEASE_KEYSTORE_BASE64" | tr -d '\n' | base64 -d > my-upload-key.jks
-          KEYSTORE_PATH="$(pwd)/my-upload-key.jks" ./gradlew :app:assembleRelease :app:bundleRelease
+          echo "$RELEASE_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > my-upload-key.jks
+          KEYSTORE_PATH="$(pwd)/my-upload-key.jks" gradle :app:assembleRelease :app:bundleRelease --no-daemon
 
       - name: Upload Signed Release APK artifact
         if: ${{ hashFiles('app/build/outputs/apk/release/app-release.apk') != '' }}
