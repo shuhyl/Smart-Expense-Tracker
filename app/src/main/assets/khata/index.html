@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <title>আয়-ব্যয় খাতা | Smart Khata Pro</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d9488">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="safe-top-bar" aria-hidden="true"></div>
+
+  <!-- Lock Screen -->
+  <div id="lockScreen" class="lock-screen" role="dialog" aria-modal="true" aria-label="PIN Lock">
+    <div style="font-size:52px" aria-hidden="true">🔒</div>
+    <h2 id="lockTitle">আয়-ব্যয় খাতা লক করা আছে</h2>
+    <p id="lockSub">হিসাব দেখতে আপনার পিন দিন</p>
+    <div id="lockDots" class="pin-dots"></div>
+    <div id="lockPad" class="pin-pad"></div>
+    <button id="lockSubmitBtn" class="btn sec" style="margin-top:16px;min-width:160px;background:#fff;color:#0f766e;display:none">আনলক করুন</button>
+    <button id="lockBioBtn" class="btn sec" style="margin-top:12px;background:rgba(255,255,255,0.2);color:#fff;display:none">🧬 ফিঙ্গারপ্রিন্ট / বায়োমেট্রিক</button>
+    <div id="lockErr" class="pin-err" role="alert"></div>
+  </div>
+
+  <!-- Main App Shell -->
+  <main id="app">
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-badge" aria-hidden="true">📒</div>
+        <div style="min-width:0">
+          <h1 id="hdrTitle">আয়-ব্যয় খাতা</h1>
+          <small id="hdrSub">Smart Khata Pro • ১০০% অফলাইন</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="hdrLockBtn" title="লক করুন" aria-label="অ্যাপ লক করুন" style="display:none">🔒</button>
+        <button class="icon-btn" id="hdrSettingsBtn" title="সেটিংস" aria-label="সেটিংস">⚙️</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: HOME DASHBOARD -->
+    <section id="view-home" class="view-pane active">
+      <div class="month-nav">
+        <button class="prev-month" aria-label="আগের মাস">‹</button>
+        <span class="month-title" id="homeMonthLbl"></span>
+        <button class="next-month" aria-label="পরের মাস">›</button>
+      </div>
+
+      <div class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label" id="lblTotalBalance">মোট অ্যাকাউন্ট ব্যালেন্স</div>
+            <div class="hero-amount" id="homeTotalBalance">৳ ০</div>
+          </div>
+          <div class="hero-pill" id="homeSavingsPill">সঞ্চয়: ৳ ০</div>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat"><small id="lblMonthInc">মাসের আয়</small><b id="homeMonthInc">৳ ০</b></div>
+          <div class="hero-stat"><small id="lblMonthExp">মাসের ব্যয়</small><b id="homeMonthExp">৳ ০</b></div>
+          <div class="hero-stat"><small id="lblNetSav">নিট সঞ্চয়</small><b id="homeMonthNet">৳ ০</b></div>
+        </div>
+      </div>
+
+      <div class="quick-actions" id="quickActionsBar">
+        <button class="qa-btn inc" data-qa="income"><span class="qa-ic">+</span><span id="qaIncLbl">আয় যোগ করুন</span></button>
+        <button class="qa-btn exp" data-qa="expense"><span class="qa-ic">−</span><span id="qaExpLbl">ব্যয় যোগ করুন</span></button>
+        <button class="qa-btn trf" data-qa="transfer"><span class="qa-ic">⇄</span><span id="qaTrfLbl">টাকা ট্রান্সফার</span></button>
+        <button class="qa-btn dbt" data-qa="debt"><span class="qa-ic">🤝</span><span id="qaDebtLbl">ঋণ যোগ করুন</span></button>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3 id="lblTodaySum">আজকের হিসাব</h3>
+            <span class="badge neutral" id="homeTodayDate"></span>
+          </div>
+          <div class="kpi-strip" style="margin-bottom:0">
+            <div class="kpi-box"><small id="lblTodayInc">আজকের আয়</small><b class="text-inc" id="homeTodayInc">৳ ০</b></div>
+            <div class="kpi-box"><small id="lblTodayExp">আজকের ব্যয়</small><b class="text-exp" id="homeTodayExp">৳ ০</b></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 id="lblHomeBudget">মাসিক বাজেট অগ্রগতি</h3>
+            <button class="link-btn" id="homeBudgetSetBtn">সেট করুন</button>
+          </div>
+          <div id="homeBudgetBody"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 id="lblHomeCat">খাত অনুযায়ী খরচ</h3>
+            <button class="link-btn" id="homeViewReportsBtn">রিপোর্ট</button>
+          </div>
+          <div id="homeCatChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 id="lblHomeWeek">সর্বশেষ ৭ দিনের খরচ</h3>
+            <small class="muted-text" id="homeWeekTotal"></small>
+          </div>
+          <div id="homeWeekChart"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 id="lblHomeReminders">আসন্ন বিল ও রিমাইন্ডার</h3>
+            <button class="link-btn" id="homeViewRemBtn">সব দেখুন</button>
+          </div>
+          <div id="homeRemindersList"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3 id="lblHomeRecent">সাম্প্রতিক লেনদেন</h3>
+            <button class="link-btn" id="homeSeeAllTxBtn">সব দেখুন</button>
+          </div>
+          <div id="homeRecentList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TRANSACTIONS -->
+    <section id="view-transactions" class="view-pane">
+      <div class="month-nav">
+        <button class="prev-month" aria-label="আগের মাস">‹</button>
+        <span class="month-title" id="txMonthLbl"></span>
+        <button class="next-month" aria-label="পরের মাস">›</button>
+      </div>
+
+      <div class="toolbar">
+        <input type="search" id="txSearch" placeholder="বিবরণ, খাত বা ট্যাগ খুঁজুন...">
+        <div class="chips-row" id="txTypeChips" style="margin-bottom:4px">
+          <button class="chip active" data-type="all">সব</button>
+          <button class="chip" data-type="expense">ব্যয়</button>
+          <button class="chip" data-type="income">আয়</button>
+          <button class="chip" data-type="transfer">ট্রান্সফার</button>
+        </div>
+        <div class="filter-grid">
+          <select id="txFilterCat" aria-label="ক্যাটাগরি ফিল্টার"></select>
+          <select id="txFilterAcc" aria-label="অ্যাকাউন্ট ফিল্টার"></select>
+          <select id="txSortBy" aria-label="সাজানোর ক্রম">
+            <option value="newest">নতুন আগে</option>
+            <option value="oldest">পুরনো আগে</option>
+            <option value="highest">বেশি টাকা আগে</option>
+            <option value="lowest">কম টাকা আগে</option>
+          </select>
+          <select id="txDateScope" aria-label="তারিখের পরিসর">
+            <option value="month">চলতি মাস</option>
+            <option value="all">সকল তারিখ</option>
+            <option value="custom">নির্দিষ্ট তারিখ</option>
+          </select>
+        </div>
+        <div id="txCustomDateBox" class="filter-grid" style="display:none">
+          <input type="date" id="txDateFrom" aria-label="শুরুর তারিখ">
+          <input type="date" id="txDateTo" aria-label="শেষ তারিখ">
+        </div>
+      </div>
+
+      <div id="txSummaryBar" class="kpi-strip" style="margin-bottom:10px"></div>
+      <div id="txListContainer"></div>
+    </section>
+
+    <!-- TAB 3: BUDGETS -->
+    <section id="view-budgets" class="view-pane">
+      <div class="month-nav">
+        <button class="prev-month" aria-label="আগের মাস">‹</button>
+        <span class="month-title" id="budMonthLbl"></span>
+        <button class="next-month" aria-label="পরের মাস">›</button>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 id="lblOverallBud">সামগ্রিক মাসিক বাজেট</h3>
+          <button class="link-btn" id="budEditOverallBtn">সেট করুন</button>
+        </div>
+        <div id="budOverallBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 id="lblCatBud">ক্যাটাগরি ভিত্তিক বাজেট</h3>
+          <button class="link-btn" id="budAddCatBtn">+ খাত বাজেট</button>
+        </div>
+        <div id="budCatList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3 id="lblBudHistory">বাজেট ইতিহাস ও তুলনা</h3>
+        </div>
+        <div id="budHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REPORTS -->
+    <section id="view-reports" class="view-pane">
+      <div class="card no-print">
+        <div class="chips-row" id="repRangeChips">
+          <button class="chip" data-range="daily">দৈনিক</button>
+          <button class="chip" data-range="weekly">সাপ্তাহিক</button>
+          <button class="chip active" data-range="monthly">মাসিক</button>
+          <button class="chip" data-range="yearly">বার্ষিক</button>
+          <button class="chip" data-range="custom">কাস্টম</button>
+        </div>
+        <div class="filter-grid" id="repDateInputs">
+          <input type="date" id="repRefDate" aria-label="তারিখ নির্বাচন">
+          <div style="display:flex;gap:6px">
+            <button class="btn sec" id="repExportCsvBtn">📄 CSV</button>
+            <button class="btn pri" id="repPrintPdfBtn">🖨️ PDF</button>
+          </div>
+        </div>
+        <div class="filter-grid" id="repCustomDates" style="display:none;margin-top:8px">
+          <input type="date" id="repFromDate">
+          <input type="date" id="repToDate">
+        </div>
+      </div>
+
+      <div class="kpi-strip cols-4" id="repKpis"></div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-head"><h3 id="lblRepIve">আয় বনাম ব্যয়</h3></div>
+          <div id="repIveChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 id="lblRepDonut">খাত অনুযায়ী ব্যয়</h3></div>
+          <div id="repDonutChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 id="lblRepDaily">দৈনিক খরচের প্রবণতা</h3></div>
+          <div id="repDailyChart"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3 id="lblRepMonthlyComp">মাসিক তুলনা</h3></div>
+          <div id="repMonthlyChart"></div>
+        </div>
+        <div class="card span-2">
+          <div class="card-head"><h3 id="lblRepTopCats">সর্বোচ্চ ব্যয়ের খাতসমূহ</h3></div>
+          <div id="repTopCatsList"></div>
+        </div>
+        <div class="card span-2">
+          <div class="card-head"><h3 id="lblRepTxHist">রিপোর্ট লেনদেন তালিকা</h3><small id="repTxCount" class="muted-text"></small></div>
+          <div id="repTxList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: MORE HUB & SUBMODULES -->
+    <section id="view-more" class="view-pane">
+      <div id="more-hub">
+        <h2 id="moreHubHeading" style="margin:2px 0 12px;font-size:19px">সকল মডিউল ও টুলস</h2>
+        <div class="more-grid" id="moreGrid"></div>
+      </div>
+      <div id="more-subview" style="display:none">
+        <div class="subview-bar">
+          <button class="icon-btn surface" id="subBackBtn" aria-label="পেছনে যান">‹</button>
+          <h2 id="subviewTitle"></h2>
+          <div id="subviewAction"></div>
+        </div>
+        <div id="subviewBody"></div>
+      </div>
+    </section>
+  </main>
+
+  <button class="fab-add" id="fabAddBtn" aria-label="নতুন লেনদেন যোগ করুন">+</button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="প্রধান নেভিগেশন">
+    <div class="bottom-nav-inner" id="bottomNav">
+      <button class="active" data-nav="home"><span class="nav-ic">🏠</span><span class="nav-lbl" data-i18n="navHome">হোম</span></button>
+      <button data-nav="transactions"><span class="nav-ic">🧾</span><span class="nav-lbl" data-i18n="navTx">লেনদেন</span></button>
+      <button data-nav="budgets"><span class="nav-ic">🎯</span><span class="nav-lbl" data-i18n="navBudget">বাজেট</span></button>
+      <button data-nav="reports"><span class="nav-ic">📊</span><span class="nav-lbl" data-i18n="navReports">রিপোর্ট</span></button>
+      <button data-nav="more"><span class="nav-ic">☰</span><span class="nav-lbl" data-i18n="navMore">আরও</span></button>
+    </div>
+  </nav>
+
+  <!-- Dynamic Modal Sheet -->
+  <div class="overlay" id="modalOverlay" role="dialog" aria-modal="true">
+    <div class="sheet" id="modalSheet">
+      <div class="sheet-head">
+        <h3 id="modalTitle"></h3>
+        <button class="icon-btn surface" id="modalCloseBtn" aria-label="বন্ধ করুন">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for Web/WebView file import -->
+  <input type="file" id="hiddenFileInput" accept=".json,.csv,.txt,application/json,text/csv,text/plain" hidden>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/security.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/backup.js"></script>
+  <script src="js/more.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

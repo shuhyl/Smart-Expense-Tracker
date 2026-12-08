@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>আয়-ব্যয় খাতা</title>
+<meta name="claude:search" content="Bangla daily income and expense tracker with monthly budget limit, category charts, last seven days chart, optional PIN lock and backup. Works like a personal khata or money manager app on a phone. Teal colour theme with emoji category icons.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d9488">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="আয়-ব্যয় খাতা"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#f1f5f4;--card:#fff;--tx:#10231f;--mut:#64807a;--pri:#0d9488;--pri2:#0f766e;--inc:#16a34a;--exp:#e11d48;--line:#e1ebe8;--chip:#e6f4f1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1513;--card:#13231f;--tx:#e6f2ef;--mut:#8aa8a1;--line:#1f3530;--chip:#193630}}
+:root[data-theme="dark"]{--bg:#0b1513;--card:#13231f;--tx:#e6f2ef;--mut:#8aa8a1;--line:#1f3530;--chip:#193630}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Hind Siliguri','Noto Sans Bengali','Kalpurush',system-ui,sans-serif;font-size:15px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--pri2);z-index:30}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+#app{max-width:480px;margin:0 auto;padding-bottom:84px}
+.hd{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:linear-gradient(135deg,var(--pri2),var(--pri));color:#fff;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 22px 22px}
+.hd h1{margin:0;font-size:21px}.hd small{opacity:.85}
+.ib{width:40px;height:40px;border-radius:50%;background:#ffffff26;font-size:18px}
+.tab{display:none;padding:14px 14px 0}.tab.on{display:block}
+.mon{display:flex;justify-content:center;align-items:center;gap:18px;margin:2px 0 12px}
+.mon button{width:34px;height:34px;border-radius:50%;background:var(--card);font-size:20px;border:1px solid var(--line)}
+.bal{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;border-radius:22px;padding:18px;box-shadow:0 8px 22px #0d948840}
+.bal h2{margin:2px 0 14px;font-size:34px}
+.row{display:flex;gap:10px}.row>div{flex:1;background:#ffffff22;border-radius:14px;padding:10px 12px;font-size:13px}
+.row b{display:block;font-size:18px;margin-top:2px}
+.acts{display:flex;gap:10px;margin:14px 0}
+.btn{flex:1;padding:13px;border-radius:14px;color:#fff;font-weight:600;font-size:15px}
+.btn.exp{background:var(--exp)}.btn.inc{background:var(--inc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.ch{display:flex;justify-content:space-between;align-items:center;margin:2px 0}
+.ch.pad{margin:16px 2px 8px}h3{margin:0;font-size:17px}
+.lnk{color:var(--pri);font-weight:600;font-size:14px}
+.bar{height:11px;border-radius:9px;background:var(--chip);overflow:hidden;margin:10px 0 6px}
+.bar i{display:block;height:100%;width:0;background:var(--pri);border-radius:9px;transition:width .5s}
+small,.mut{color:var(--mut)}
+.chips{display:flex;gap:8px;margin:4px 0 12px}
+.chip{padding:7px 16px;border-radius:20px;background:var(--chip);font-weight:600;font-size:14px}
+.chip.on{background:var(--pri);color:#fff}
+.tx{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+.ic{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;flex:none}
+.tx .m{flex:1;min-width:0}.tx .m b{display:block}.tx .m small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-weight:700;text-align:right}.amt.e{color:var(--exp)}.amt.i{color:var(--inc)}
+.del{color:var(--mut);font-size:15px;padding:4px 6px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}.empty div{font-size:42px}
+.donut{display:flex;align-items:center;gap:14px}
+.donut svg{width:150px;height:150px;flex:none;transform:rotate(-90deg)}
+.lg{flex:1;font-size:13px}.lg div{display:flex;align-items:center;gap:6px;margin:3px 0}.lg i{width:10px;height:10px;border-radius:50%;flex:none}
+.cb{margin:9px 0}.cb .ch{font-size:14px}
+.week{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+.week>div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:11px;color:var(--mut)}
+.week i{display:block;width:100%;background:var(--pri);border-radius:8px 8px 3px 3px;min-height:3px;opacity:.65}
+.week .td i{opacity:1;background:var(--exp)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav>div{display:flex;width:100%;max-width:480px}
+.nav button{flex:1;padding:9px 0 8px;font-size:12px;color:var(--mut)}.nav button span{display:block;font-size:21px}
+.nav button.on{color:var(--pri);font-weight:700}
+.ov{position:fixed;inset:0;background:#0009;z-index:50;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto;animation:up .22s}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.sheet h3{margin-bottom:12px}
+label{display:block;font-weight:600;margin:12px 0 5px;font-size:14px}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--tx);font:inherit}
+input:focus,textarea:focus{outline:2px solid var(--pri);border-color:var(--pri)}
+.seg{display:flex;background:var(--chip);border-radius:14px;padding:4px}
+.seg button{flex:1;padding:10px;border-radius:11px;font-weight:600}
+.seg .on.e{background:var(--exp);color:#fff}.seg .on.i{background:var(--inc);color:#fff}
+.q{display:flex;gap:8px;margin-top:8px}.q button{flex:1;padding:7px 0;border-radius:10px;background:var(--chip);font-weight:600}
+.cats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cats button{padding:9px 2px;border-radius:13px;background:var(--bg);border:1.5px solid transparent;font-size:12px}
+.cats button span{display:block;font-size:22px}.cats .on{border-color:var(--pri);background:var(--chip);font-weight:700}
+.two{display:flex;gap:10px;margin-top:16px}.two button{flex:1;padding:13px;border-radius:14px;font-weight:700}
+.p{background:var(--pri);color:#fff}.g{background:var(--chip)}.r{background:var(--exp);color:#fff}
+.set{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border:0}
+.lock{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#0f766e,#0d9488 60%,#115e59);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.lock.on{display:flex}.lock h2{margin:8px 0 4px}.lock p{margin:0 0 18px;opacity:.9}
+.dots{display:flex;gap:14px;margin-bottom:22px}.dots i{width:15px;height:15px;border-radius:50%;border:2px solid #fff}.dots i.f{background:#fff}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px}
+.pad button{height:64px;border-radius:50%;background:#ffffff26;color:#fff;font-size:24px;font-weight:600}
+.pad button.s{font-size:14px}.err{height:22px;margin-top:14px;color:#ffd4dc;font-weight:600}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#10231f;color:#fff;padding:10px 18px;border-radius:24px;z-index:90;display:none;max-width:90%;text-align:center}
+.hero{text-align:center;padding:22px 10px}.hero div{font-size:54px}
+ul.f{padding-left:20px;line-height:1.9;margin:6px 0}
+</style>
+</head>
+<body>
+<div id="lock" class="lock"><div style="font-size:52px">🔒</div><h2>আয়-ব্যয় খাতা লক করা আছে</h2><p>হিসাব দেখতে আপনার ৪ সংখ্যার পিন দিন</p><div id="dots" class="dots"></div><div id="pad" class="pad"></div><div id="lkerr" class="err"></div></div>
+
+<main id="app">
+<header class="hd"><div><h1>আয়-ব্যয় খাতা</h1><small>স্মার্ট বাজেট ম্যানেজার • অফলাইন</small></div><button class="ib" id="btnSet" aria-label="সেটিংস">⚙️</button></header>
+
+<section id="home" class="tab on">
+<div class="mon"><button class="pm" aria-label="আগের মাস">‹</button><b class="monLbl"></b><button class="nm" aria-label="পরের মাস">›</button></div>
+<div class="bal"><small style="color:#fff;opacity:.85">মাসিক বর্তমান ব্যালেন্স ৳ BDT</small><h2 id="bal"></h2>
+<div class="row"><div>⬇️ মোট আয়<b id="tin"></b></div><div>⬆️ মোট ব্যয়<b id="tex"></b></div></div></div>
+<div class="acts"><button class="btn exp" data-add="expense">− ব্যয় যোগ করুন</button><button class="btn inc" data-add="income">+ আয় যোগ করুন</button></div>
+<div class="card"><div class="ch"><b>🎯 মাসিক বাজেট লিমিট</b><button class="lnk" id="btnBud">সেট করুন</button></div>
+<div class="bar"><i id="budBar"></i></div><small id="budPct"></small>
+<div class="ch" style="margin-top:6px"><span id="budEx"></span><span id="budTot"></span></div></div>
+<div class="ch pad"><h3>সাম্প্রতিক লেনদেন</h3><button class="lnk" id="seeAll">সব দেখুন</button></div>
+<div id="recent"></div>
+</section>
+
+<section id="list" class="tab">
+<div class="mon"><button class="pm" aria-label="আগের মাস">‹</button><b class="monLbl"></b><button class="nm" aria-label="পরের মাস">›</button></div>
+<div class="chips" id="flt"><button class="chip on" data-f="all">সব</button><button class="chip" data-f="expense">ব্যয়</button><button class="chip" data-f="income">আয়</button></div>
+<div id="full"></div>
+</section>
+
+<section id="chart" class="tab">
+<div class="mon"><button class="pm" aria-label="আগের মাস">‹</button><b class="monLbl"></b><button class="nm" aria-label="পরের মাস">›</button></div>
+<div class="card"><div class="ch"><h3>খাত অনুযায়ী মাসিক ব্যয়</h3></div><p class="mut" style="margin:4px 0 10px">মোট ব্যয় <b id="cTot" style="color:var(--tx)"></b></p><div id="donut"></div></div>
+<div class="card"><h3>কোন খাতে কত টাকা?</h3><div id="cbars"></div></div>
+<div class="card"><div class="ch"><h3>সর্বশেষ ৭ দিনের খরচ</h3><small>দৈনিক তুলনা</small></div><div class="week" id="week"></div></div>
+</section>
+
+<section id="about" class="tab">
+<div class="card hero"><div>📒</div><h3>আয়-ব্যয় খাতা</h3><p class="mut">দৈনিক আয়-ব্যয় ও বাজেট খাতা</p></div>
+<div class="card"><h3>এই অ্যাপে যা আছে</h3><ul class="f"><li>আয় ও ব্যয়ের দৈনিক হিসাব</li><li>মাসিক বাজেট লিমিট ও সতর্কতা</li><li>খাতভিত্তিক চার্ট ও ৭ দিনের তুলনা</li><li>ঐচ্ছিক ৪ সংখ্যার পিন লক</li><li>CSV ও ব্যাকআপ কোড</li></ul></div>
+<div class="card"><h3>আপনার ডেটা</h3><p class="mut">সব হিসাব শুধু আপনার ডিভাইসের ব্রাউজারে জমা থাকে। ব্রাউজারের ডেটা মুছলে হিসাব চলে যায়, তাই নিয়মিত ব্যাকআপ কোড কপি করে রাখুন।</p></div>
+</section>
+</main>
+
+<nav class="nav"><div id="nav">
+<button class="on" data-t="home"><span>🏠</span>হোম</button><button data-t="list"><span>🧾</span>হিসাব</button><button data-t="chart"><span>📊</span>চার্ট</button><button data-t="about"><span>ℹ️</span>About</button>
+</div></nav>
+
+<div class="ov" id="oAdd"><div class="sheet"><h3>নতুন লেনদেন যোগ করুন</h3>
+<div class="seg" id="seg"><button data-ty="expense" class="e on">ব্যয় (খরচ)</button><button data-ty="income" class="i">আয় (জমা)</button></div>
+<label>টাকার পরিমাণ (৳)</label><input id="aAmt" type="number" inputmode="decimal" placeholder="০">
+<div class="q"><button data-q="50">+৫০</button><button data-q="100">+১০০</button><button data-q="500">+৫০০</button><button data-q="1000">+১০০০</button></div>
+<label>খাত বেছে নিন</label><div class="cats" id="aCats"></div>
+<label>তারিখ</label><input id="aDate" type="date">
+<label>বিবরণ (ঐচ্ছিক)</label><input id="aNote" type="text" placeholder="যেমন: দুপুরের খাবার">
+<div class="two"><button class="g" data-close>বাতিল</button><button class="p" id="aSave">সংরক্ষণ করুন</button></div></div></div>
+
+<div class="ov" id="oBud"><div class="sheet"><h3>মাসিক বাজেট সেট করুন</h3><label>প্রতি মাসে সর্বোচ্চ কত টাকা খরচ করতে চান?</label><input id="bIn" type="number" inputmode="numeric">
+<div class="two"><button class="g" data-close>বাতিল</button><button class="p" id="bSave">সেভ করুন</button></div></div></div>
+
+<div class="ov" id="oSet"><div class="sheet"><h3>সেটিংস</h3>
+<div class="set"><div><b>অ্যাপ লক (পাসওয়ার্ড)</b><br><small id="pinSt"></small></div><button class="lnk" id="pinBtn">চালু করুন</button></div>
+<div class="set"><b>এখনই লক করুন</b><button class="lnk" id="lockNow">লক</button></div>
+<div class="set"><div><b>ডেটা ব্যাকআপ ও CSV</b><br><small>কপি করে সংরক্ষণ বা পুনরুদ্ধার</small></div><button class="lnk" id="dataBtn">খুলুন</button></div>
+<div class="set"><div><b>সব ডেটা মুছে ফেলুন</b><br><small>নতুন করে হিসাব শুরু করতে চাইলে</small></div><button class="lnk" id="resetBtn" style="color:var(--exp)">রিসেট</button></div>
+<div class="two"><button class="g" data-close>বন্ধ করুন</button></div></div></div>
+
+<div class="ov" id="oPin"><div class="sheet"><h3>পিন লক চালু করুন</h3><small>৪ সংখ্যার একটি গোপন পিন সেট করুন</small>
+<div id="curW"><label>বর্তমান পিন (৪ সংখ্যা)</label><input id="pCur" type="password" inputmode="numeric" maxlength="4"></div>
+<label>নতুন পিন (৪ সংখ্যা)</label><input id="pNew" type="password" inputmode="numeric" maxlength="4">
+<label>পিনটি পুনরায় লিখুন</label><input id="pRep" type="password" inputmode="numeric" maxlength="4">
+<div class="two"><button class="g" data-close>বাতিল</button><button class="p" id="pSave">সেভ করুন</button></div>
+<div class="two" id="pOffW"><button class="r" id="pOff">পিন বন্ধ করুন</button></div></div></div>
+
+<div class="ov" id="oData"><div class="sheet"><h3>ব্যাকআপ ও CSV</h3>
+<div class="two" style="margin:0 0 10px"><button class="g" id="mkJson">ব্যাকআপ ডাউনলোড</button><button class="g" id="mkCsv">CSV ডাউনলোড</button></div><div class="two" style="margin:0 0 10px"><button class="g" id="impFile">ফাইল থেকে ইমপোর্ট</button></div><input type="file" id="fIn" accept=".json,.txt,application/json,text/plain" hidden>
+<textarea id="dTxt" rows="7" placeholder="ডাউনলোড না হলে এখানের লেখা কপি করুন। পুনরুদ্ধার করতে ব্যাকআপ কোড পেস্ট করুন।"></textarea>
+<div class="two"><button class="g" id="dCopy">কপি</button><button class="p" id="dImp">ইমপোর্ট</button></div>
+<div class="two"><button class="g" data-close>বন্ধ করুন</button></div></div></div>
+
+<div class="ov" id="oCf"><div class="sheet"><h3>নিশ্চিত করুন</h3><p id="cfMsg">আপনি কি এটি মুছে ফেলতে চান?</p>
+<div class="two"><button class="g" data-close>না</button><button class="r" id="cfYes">হ্যাঁ, মুছুন</button></div></div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const money=n=>'৳ '+bn(Math.round(n).toLocaleString('en-US'));
+const MON=['জানুয়ারি','ফেব্রুয়ারি','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টেম্বর','অক্টোবর','নভেম্বর','ডিসেম্বর'];
+const CE=[['খাবার','🍚'],['যাতায়াত','🚌'],['বাজার','🛒'],['বিল','💡'],['বাসা ভাড়া','🏠'],['চিকিৎসা','💊'],['শিক্ষা','📚'],['বিনোদন','🎬'],['কেনাকাটা','🛍️'],['অন্যান্য','📦']];
+const CI=[['বেতন','💼'],['ব্যবসা','🏪'],['উপহার','🎁'],['বোনাস','⭐'],['অন্যান্য','💰']];
+const COL=['#0d9488','#f59e0b','#6366f1','#e11d48','#0ea5e9','#22c55e','#a855f7','#f97316','#ec4899','#64748b'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={tx:[],budget:15000,pin:null};
+try{const r=localStorage.getItem('khata_v1');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem('khata_v1',JSON.stringify(S))}catch(e){}};
+const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>iso(new Date());
+let cur=today().slice(0,7),flt='all',addTy='expense',addCat=0,onYes=null;
+const icon=t=>(t.type=='expense'?CE:CI)[t.cat]||['',''];
+const mtx=()=>S.tx.filter(t=>t.date.startsWith(cur)).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+const sum=(a,ty)=>a.filter(t=>t.type==ty).reduce((s,t)=>s+t.amt,0);
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2400)}
+function open(id){$(id).classList.add('on')}function closeAll(){$$('.ov').forEach(o=>o.classList.remove('on'))}
+function conf(msg,cb){$('#cfMsg').textContent=msg;onYes=cb;open('#oCf')}
+function row(t,del){const[c,e]=icon(t),ex=t.type=='expense';
+return `<div class="tx"><div class="ic" style="background:${ex?'#e11d4820':'#16a34a20'}">${e}</div><div class="m"><b>${c}</b><small>${bn(t.date.split('-').reverse().join('/'))}${t.note?' • '+esc(t.note):''}</small></div><div class="amt ${ex?'e':'i'}">${ex?'−':'+'}${money(t.amt)}</div>${del?`<button class="del" data-del="${t.id}" aria-label="মুছুন">✕</button>`:''}</div>`}
+const emp=`<div class="empty"><div>🪙</div>কোনো লেনদেন নেই। উপরের বাটনে চেপে প্রথম হিসাবটি যোগ করুন।</div>`;
+function render(){
+ const a=mtx(),i=sum(a,'income'),e=sum(a,'expense'),[y,m]=cur.split('-');
+ $$('.monLbl').forEach(x=>x.textContent=MON[+m-1]+' '+bn(y));
+ $('#bal').textContent=money(i-e);$('#tin').textContent=money(i);$('#tex').textContent=money(e);
+ const p=S.budget>0?e/S.budget*100:0;
+ $('#budBar').style.width=Math.min(p,100)+'%';$('#budBar').style.background=p>=100?'var(--exp)':p>=80?'#f59e0b':'var(--pri)';
+ $('#budPct').textContent='বাজেটের '+bn(Math.round(p))+'% খরচ হয়েছে';
+ $('#budEx').innerHTML='খরচ: <b>'+money(e)+'</b>';$('#budTot').innerHTML='বাজেট: <b>'+money(S.budget)+'</b>';
+ $('#recent').innerHTML=a.length?a.slice(0,5).map(t=>row(t)).join(''):emp;
+ const f=a.filter(t=>flt=='all'||t.type==flt);
+ $('#full').innerHTML=f.length?f.map(t=>row(t,1)).join(''):emp;
+ $$('#flt .chip').forEach(c=>c.classList.toggle('on',c.dataset.f==flt));
+ charts(a,e);
+}
+function charts(a,tot){
+ $('#cTot').textContent=money(tot);
+ const by=CE.map((c,i)=>({n:c[0],e:c[1],v:a.filter(t=>t.type=='expense'&&t.cat==i).reduce((s,t)=>s+t.amt,0),c:COL[i]})).filter(x=>x.v>0).sort((x,y)=>y.v-x.v);
+ if(!by.length){$('#donut').innerHTML='<div class="empty"><div>📊</div>এই মাসে কোনো ব্যয় নেই</div>';$('#cbars').innerHTML='<p class="mut">এখনো কোনো তথ্য নেই</p>'}
+ else{let off=25,sv='';by.forEach(x=>{const p=x.v/tot*100;sv+=`<circle r="15.9155" cx="21" cy="21" fill="none" stroke="${x.c}" stroke-width="6" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${off}"/>`;off-=p});
+  $('#donut').innerHTML=`<div class="donut"><svg viewBox="0 0 42 42" role="img" aria-label="খাত অনুযায়ী ব্যয়"><circle r="15.9155" cx="21" cy="21" fill="none" stroke="var(--chip)" stroke-width="6"/>${sv}</svg><div class="lg">${by.map(x=>`<div><i style="background:${x.c}"></i>${x.e} ${x.n} ${bn(Math.round(x.v/tot*100))}%</div>`).join('')}</div></div>`;
+  $('#cbars').innerHTML=by.map(x=>`<div class="cb"><div class="ch"><span>${x.e} ${x.n}</span><b>${money(x.v)}</b></div><div class="bar" style="margin:5px 0"><i style="width:${x.v/by[0].v*100}%;background:${x.c}"></i></div></div>`).join('')}
+ const days=[...Array(7)].map((_,k)=>{const d=new Date();d.setDate(d.getDate()-6+k);return iso(d)}),vs=days.map(d=>S.tx.filter(t=>t.type=='expense'&&t.date==d).reduce((s,t)=>s+t.amt,0)),mx=Math.max(...vs,1);
+ $('#week').innerHTML=days.map((d,k)=>`<div class="${k==6?'td':''}"><span>${vs[k]?bn(Math.round(vs[k])):''}</span><i style="height:${vs[k]/mx*100}%"></i><span>${bn(+d.slice(8))}/${bn(+d.slice(5,7))}</span></div>`).join('');
+}
+function tab(t){$$('.tab').forEach(s=>s.classList.toggle('on',s.id==t));$$('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));scrollTo(0,0)}
+$$('#nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+$('#seeAll').onclick=()=>tab('list');
+function shift(d){let[y,m]=cur.split('-').map(Number);m+=d;if(m<1){m=12;y--}if(m>12){m=1;y++}cur=y+'-'+String(m).padStart(2,'0');render()}
+$$('.pm').forEach(b=>b.onclick=()=>shift(-1));$$('.nm').forEach(b=>b.onclick=()=>shift(1));
+$$('#flt .chip').forEach(c=>c.onclick=()=>{flt=c.dataset.f;render()});
+$$('[data-close]').forEach(b=>b.onclick=closeAll);
+$$('.ov').forEach(o=>o.addEventListener('click',e=>{if(e.target==o)closeAll()}));
+function drawCats(){$('#aCats').innerHTML=(addTy=='expense'?CE:CI).map((c,i)=>`<button data-c="${i}" class="${i==addCat?'on':''}"><span>${c[1]}</span>${c[0]}</button>`).join('');
+ $$('#aCats button').forEach(b=>b.onclick=()=>{addCat=+b.dataset.c;drawCats()});
+ $$('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.ty==addTy))}
+function openAdd(ty){addTy=ty;addCat=0;$('#aAmt').value='';$('#aNote').value='';$('#aDate').value=today();drawCats();open('#oAdd')}
+$$('[data-add]').forEach(b=>b.onclick=()=>openAdd(b.dataset.add));
+$$('#seg button').forEach(b=>b.onclick=()=>{addTy=b.dataset.ty;addCat=0;drawCats()});
+$$('.q button').forEach(b=>b.onclick=()=>{$('#aAmt').value=(+$('#aAmt').value||0)+ +b.dataset.q});
+$('#aSave').onclick=()=>{const amt=+$('#aAmt').value;if(!(amt>0))return toast('টাকার পরিমাণ লিখুন');
+ const date=$('#aDate').value||today();S.tx.push({id:Date.now(),type:addTy,amt,cat:addCat,date,note:$('#aNote').value.trim()});save();cur=date.slice(0,7);closeAll();render();
+ const ex=sum(mtx(),'expense');toast(addTy=='expense'&&S.budget>0&&ex>S.budget?'⚠️ মাসিক বাজেট ছাড়িয়ে গেছে':'সফল হয়েছে')};
+document.addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d)conf('আপনি কি এই লেনদেনটি মুছে ফেলতে চান?',()=>{S.tx=S.tx.filter(t=>t.id!=d.dataset.del);save();render();toast('মুছে ফেলা হয়েছে')})});
+$('#cfYes').onclick=()=>{const f=onYes;closeAll();f&&f()};
+$('#btnBud').onclick=()=>{$('#bIn').value=S.budget;open('#oBud')};
+$('#bSave').onclick=()=>{const v=+$('#bIn').value;if(!(v>=0))return toast('সঠিক পরিমাণ দিন');S.budget=v;save();closeAll();render();toast('সফল হয়েছে')};
+function setSt(){$('#pinSt').textContent=S.pin?'বর্তমানে চালু আছে':'বর্তমানে বন্ধ আছে (ঐচ্ছিক)';$('#pinBtn').textContent=S.pin?'পিন পরিবর্তন':'চালু করুন'}
+$('#btnSet').onclick=()=>{setSt();open('#oSet')};
+$('#pinBtn').onclick=()=>{['#pCur','#pNew','#pRep'].forEach(s=>$(s).value='');$('#curW').style.display=S.pin?'block':'none';$('#pOffW').style.display=S.pin?'flex':'none';closeAll();open('#oPin')};
+const hp=p=>btoa(unescape(encodeURIComponent('khata'+p)));
+$('#pSave').onclick=()=>{const n=$('#pNew').value;if(S.pin&&hp($('#pCur').value)!=S.pin)return toast('বর্তমান পিন ভুল');
+ if(!/^\d{4}$/.test(n))return toast('৪ সংখ্যার পিন দিন');if(n!=$('#pRep').value)return toast('পিন দুটি মেলেনি');S.pin=hp(n);save();closeAll();toast('পিন লক চালু হয়েছে')};
+$('#pOff').onclick=()=>{if(hp($('#pCur').value)!=S.pin)return toast('বর্তমান পিনটি লিখুন');S.pin=null;save();closeAll();toast('পিন লক বন্ধ হয়েছে')};
+$('#lockNow').onclick=()=>{closeAll();if(S.pin)showLock();else toast('আগে পিন চালু করুন')};
+$('#resetBtn').onclick=()=>{closeAll();conf('সব হিসাব স্থায়ীভাবে মুছে যাবে। আপনি কি নিশ্চিত?',()=>{S.tx=[];save();render();toast('সব ডেটা মুছে ফেলা হয়েছে')})};
+$('#dataBtn').onclick=()=>{closeAll();$('#dTxt').value='';open('#oData')};
+function dl(name,text,type){$('#dTxt').value=text;try{const b=new Blob([text],{type});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('ফাইল ডাউনলোড হচ্ছে')}catch(e){toast('ডাউনলোড হয়নি, নিচের লেখা কপি করুন')}}
+$('#mkJson').onclick=()=>dl('khata-backup-'+today()+'.json',JSON.stringify({v:1,tx:S.tx,budget:S.budget}),'application/json');
+$('#mkCsv').onclick=()=>dl('khata-'+today()+'.csv','\ufeffতারিখ,ধরন,খাত,পরিমাণ,বিবরণ\n'+[...S.tx].sort((a,b)=>a.date.localeCompare(b.date)).map(t=>[t.date,t.type=='expense'?'ব্যয়':'আয়',icon(t)[0],t.amt,'"'+t.note.replace(/"/g,'""')+'"'].join(',')).join('\n'),'text/csv;charset=utf-8');
+$('#impFile').onclick=()=>$('#fIn').click();
+$('#fIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#dTxt').value=r.result;$('#dImp').click()};r.readAsText(f);e.target.value=''};
+$('#dCopy').onclick=()=>{const t=$('#dTxt');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}toast(ok?'কপি হয়েছে':'লেখাটি চেপে ধরে কপি করুন')};
+$('#dImp').onclick=()=>{try{const d=JSON.parse($('#dTxt').value);if(!Array.isArray(d.tx))throw 0;
+ conf('বর্তমান হিসাব বদলে ব্যাকআপের হিসাব বসানো হবে। চালিয়ে যাবেন?',()=>{S.tx=d.tx;S.budget=+d.budget||S.budget;save();render();toast('ইমপোর্ট সফল হয়েছে')})}catch(e){toast('সঠিক ব্যাকআপ কোড দিন')}};
+/* lock */
+let buf='';
+function dots(){$('#dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<buf.length?'f':''}"></i>`).join('')}
+function showLock(){buf='';dots();$('#lkerr').textContent='';$('#lock').classList.add('on')}
+$('#pad').innerHTML=[1,2,3,4,5,6,7,8,9,'মুছুন',0,''].map(k=>k===''?'<span></span>':`<button class="${k=='মুছুন'?'s':''}" data-k="${k}">${typeof k=='number'?bn(k):k}</button>`).join('');
+$$('#pad button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k=='মুছুন')buf=buf.slice(0,-1);else if(buf.length<4)buf+=k;dots();
+ if(buf.length==4){if(hp(buf)==S.pin){$('#lock').classList.remove('on')}else{$('#lkerr').textContent='ভুল পিন, আবার চেষ্টা করুন';buf='';setTimeout(dots,250)}}});
+/* inline install manifest */
+try{const u=location.href.split('#')[0],ic=(z,b)=>({src:'data:image/png;base64,'+b,sizes:z+'x'+z,type:'image/png',purpose:'any maskable'});
+const m={name:'দৈনিক আয়-ব্যয় ও বাজেট খাতা',short_name:'আয়-ব্যয় খাতা',start_url:u,scope:u.slice(0,u.lastIndexOf('/')+1),id:u,display:'standalone',background_color:'#0d9488',theme_color:'#0d9488',lang:'bn',icons:[ic(192,'iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAADJ0lEQVR4nO3csW0VQRRA0QWRQkZCQDvUQA0UQAuQQw3UQDsEJGQUgAiQkBAWkn2XvzNP58SW/pvZ67H/964fPf3w7oCHenz1AOxNQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkTy58LUff/l6r6//8fLFf5qEB7syoPv6/ubt1SNc79nH91eP8Ac/wjbz/c3bpb6RBLSldTIS0MZWaEhAe7u8IQGRCGh71x5CAiIR0AQXHkICIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIi2enJ1Ht5/vnT1SOc7Nur11ePcIeZJ9C8eo5VFzUwoDU3+hQLLm1aQAtu8blWW+C0gLgxAZEIiGRaQGu+1z3RagucFtCx3hafaMGlDQzoWHKjuzUXNfaT6DW3e56ZJxA3IyASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQydj7gVZ7/OVOA25amnkCbVHPsc+c/zAwoL2uyl7T/m1aQDtejx1n/m1aQNyYgEgERDItoB3fGO8482/TAjp2ux57Tfu3gQEd+1yVXeb8h7GfRA+4NluYeQJxMwIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkYy9H2jrZ2XutOYdTjNPoHn1HKsuamBAa270KRZc2rSAFtzic622wGkBcWMCIhEQiYBIpgW05oclJ1ptgdMCOtbb4hMtuLSBAR1LbnS35qLG/iljze2eZ+YJxM0IiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAKa4NnH91e9tIBIBLS9C4+fQ0BEAtrbtcfPIaCtXV7PMfg/lM22Qjq/CGgz66Tzy6OnH95dPQMb8zsQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiL5Ce7ZYy5qykftAAAAAElFTkSuQmCC'),ic(512,'iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAJMklEQVR4nO3dvY0USRiA4QWtCx4xbQwbAwGQApgnQQzEQDoY56xzIoIz9oROWNN/U9X9Po+FtyV19ffWTKOeN+++fn4AoOft6AUAMIYAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBA1OPoBVzH259/j/rT/3z5a9SfhqXef/syegn8RwCAu/r18dPvf4vBWL4CAob59fHT/3vAnQkAMJgMjCIAwBRk4P4EAJiIBtyTAABz0YC7EQBgOr4Oug8BACalAUcTAGBeGnAoAQCIEgBgaj4EHEcAgNlpwEEEADgBDTiCAABECQBwDj4E7E4AAKIEADgNHwL2JQAAUQIAnIkPATsSAIAoAQCIEgCAKAEATsZjgL0IAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARAkAQJQAAEQJAECUAABECQBAlAAARD2OXgBX8OHH99FLYHYvT8+jl8CfBIBNjH5u9LpVZGAqAsBKRj8ryMBUPANgDdOfLeyfSQgAi7l72c4umoEAsIz7lr3YS8MJAECUALCAIxv7sqPGEgCAKAHgVg5rHMG+GkgAAKIEACBKAACiBAAgSgAAogQAIEoAuJU3OHIE+2ogAQCIEgAWcFhjX3bUWAIAECUALOPIxl7speEEgMXct2xnF81AAFjD3csW9s8k/Cg8K73ew17lyCJG/1QEgE1kgBsZ/RMSAHbg3oYz8gwAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIEACBKAACiBAAgSgAAogQAIEoAAKIeRy+AK/jw4/voJXCrl6fn0UtgFgLAJkb/6bxeMhngQQBYzeg/NRngwTMA1jH9r8F1jBMAFjM1rsTVLBMAljEvrsc1zRIAgCgBYAFHxatyZZsEACBKALiVQ+K1ub5BAgAQJQAAUQIAECUAAFECABAlAABRAsCtvDny2lzfIAEAiBIAFnBIvCpXtkkAAKIEgGUcFa/HNc0SABYzL67E1SwTANYwNa7BdYzzo/Cs9Do7vELypIx+HgSAjWTgdIx+fhMAdmCmwBl5BgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUY+jF8AVfPjxffQSmN3L0/PoJfAnAWATo58bvW4VGZiKALCS0c8KMjAVzwBYw/RnC/tnEgLAYu5etrOLZiAALOO+ZS/20nACABAlACzgyMa+7KixBAAgSgC4lcMaR7CvBhIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAbuUNjhzBvhpIAACiBIAFHNbYlx01lgAARAkAyziysRd7aTgBYDH3LdvZRTMQANZw97KF/TMJPwrPSq/3sFc5sojRPxUBYBMZ4EZG/4QEgB24t+GMPAMAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAIgSAIAoAQCIEgCAKAEAiBIAgCgBAE7m/bcvo5dwEQIAECUAAFECABAlAMCZeACwIwEAiBIA4DQc//clAABRAgCcg+P/7gQAIEoAgBNw/D+CAACzM/0PIgDA1Ez/4wgAQJQAAPNy/D+UAACTMv2P9jh6AQB/MvrvwycAYC6m/90IADAR0/+efAUETMHovz8BAAYz+kcRAGAYo38sAQDuytCfx5t3Xz+PXgMAA/hfQABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAECUAAFECABAlAABRAgAQJQAAUQIAEPUv8yzhoCixjM4AAAAASUVORK5CYII=')]};
+const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(m)],{type:'application/manifest+json'}));document.head.appendChild(l);
+const a=document.createElement('link');a.rel='apple-touch-icon';a.href='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAIAAADdvvtQAAADJ0lEQVR4nO3csW0VQRRA0QWRQkZCQDvUQA0UQAuQQw3UQDsEJGQUgAiQkBAWkn2XvzNP58SW/pvZ67H/964fPf3w7oCHenz1AOxNQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkTy58LUff/l6r6//8fLFf5qEB7syoPv6/ubt1SNc79nH91eP8Ac/wjbz/c3bpb6RBLSldTIS0MZWaEhAe7u8IQGRCGh71x5CAiIR0AQXHkICIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIi2enJ1Ht5/vnT1SOc7Nur11ePcIeZJ9C8eo5VFzUwoDU3+hQLLm1aQAtu8blWW+C0gLgxAZEIiGRaQGu+1z3RagucFtCx3hafaMGlDQzoWHKjuzUXNfaT6DW3e56ZJxA3IyASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQydj7gVZ7/OVOA25amnkCbVHPsc+c/zAwoL2uyl7T/m1aQDtejx1n/m1aQNyYgEgERDItoB3fGO8482/TAjp2ux57Tfu3gQEd+1yVXeb8h7GfRA+4NluYeQJxMwIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkYy9H2jrZ2XutOYdTjNPoHn1HKsuamBAa270KRZc2rSAFtzic622wGkBcWMCIhEQiYBIpgW05oclJ1ptgdMCOtbb4hMtuLSBAR1LbnS35qLG/iljze2eZ+YJxM0IiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAKa4NnH91e9tIBIBLS9C4+fQ0BEAtrbtcfPIaCtXV7PMfg/lM22Qjq/CGgz66Tzy6OnH95dPQMb8zsQiYBIBEQiIBIBkQiIREAkAiIREImASAREIiASAZEIiERAJAIiERCJgEgERCIgEgGRCIhEQCQCIhEQiYBIBEQiIBIBkQiIREAkAiL5Ce7ZYy5qykftAAAAAElFTkSuQmCC';document.head.appendChild(a)}catch(e){}
+render();if(S.pin)showLock();
+</script>
+</body>
+</html>
